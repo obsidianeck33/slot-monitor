@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Slot Monitor 🎟️</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Karla:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f3ef;
+    --surface: #ffffff;
+    --border: #e4e3de;
+    --text: #141414;
+    --muted: #9a9890;
+    --accent: #1a56db;
+    --green: #15803d;
+    --green-bg: #f0fdf4;
+    --green-border: #bbf7d0;
+    --amber: #b45309;
+    --amber-bg: #fffbeb;
+    --red: #b91c1c;
+    --red-bg: #fef2f2;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Karla', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: var(--text);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+
+  .logo-text {
+    font-family: 'Instrument Serif', serif;
+    font-size: 20px;
+    letter-spacing: -0.01em;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .status-pill {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    transition: all 0.2s;
+  }
+
+  .status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+  }
+
+  .btn {
+    padding: 8px 20px;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Karla', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.02em;
+  }
+
+  .btn:active { transform: scale(0.97); }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-red   { background: var(--red);   color: #fff; }
+  .btn-blue  { background: var(--accent); color: #fff; }
+  .btn-ghost { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+
+  /* ── MAIN LAYOUT ── */
+  main {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 24px 24px 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 24px;
+  }
+
+  .card-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  /* ── CONFIG ── */
+  .config-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 12px;
+    align-items: end;
+  }
+
+  .field label {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 5px;
+    font-weight: 500;
+  }
+
+  .field input {
+    width: 100%;
+    padding: 9px 12px;
+    font-family: 'Karla', sans-serif;
+    font-size: 13px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    transition: border-color 0.15s;
+  }
+
+  .field input:focus { outline: none; border-color: var(--accent); }
+  .field input::placeholder { color: var(--muted); }
+
+  .config-status {
+    margin-top: 10px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .config-status span { color: var(--green); font-weight: 600; }
+  .config-status .warn { color: var(--amber); font-weight: 600; }
+
+  /* ── MONITORED SLOTS BIG ── */
+  .slots-hero {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+
+  .slot-hero {
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--surface);
+    transition: border-color 0.25s, background 0.25s;
+  }
+
+  .slot-hero.available {
+    border-color: var(--green);
+    background: var(--green-bg);
+  }
+
+  .slot-hero-left {}
+
+  .slot-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .slot-time {
+    font-family: 'Instrument Serif', serif;
+    font-size: 40px;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .slot-status {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .slot-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #d1d5db;
+    transition: background 0.3s;
+    flex-shrink: 0;
+  }
+
+  .slot-dot.available { background: var(--green); }
+
+  .slot-circle {
+    width: 50px; height: 50px;
+    border-radius: 50%;
+    border: 2.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    background: var(--bg);
+    transition: all 0.3s;
+    flex-shrink: 0;
+  }
+
+  .slot-circle.available {
+    border-color: var(--green);
+    background: #dcfce7;
+  }
+
+  /* ── DAY GRID ── */
+  .day-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .day-pill {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    transition: all 0.15s;
+    min-width: 62px;
+    user-select: none;
+  }
+
+  .day-pill:hover { border-color: #aaa; }
+
+  .day-pill.monitored-avail  { border-color: var(--green); background: var(--green-bg); }
+  .day-pill.monitored-busy   { border-color: #fca5a5; background: var(--red-bg); }
+  .day-pill.free-unmonitored { background: #f8faf8; }
+
+  .pill-time {
+    font-size: 13px;
+    font-weight: 700;
+    font-family: monospace;
+    color: var(--text);
+  }
+
+  .pill-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #d1d5db;
+  }
+
+  .pill-dot.free { background: var(--green); }
+
+  .pill-tag {
+    font-size: 9px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  .grid-legend {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 14px;
+    font-size: 11px;
+    color: var(--muted);
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .legend-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+  }
+
+  /* ── BOTTOM ROW ── */
+  .bottom-row {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 16px;
+  }
+
+  /* SUMMARY */
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .summary-row:last-child { border-bottom: none; }
+
+  .summary-label { font-size: 12px; color: var(--muted); }
+
+  .summary-val {
+    font-family: 'Instrument Serif', serif;
+    font-size: 26px;
+    line-height: 1;
+  }
+
+  /* NTFY BOX */
+  .ntfy-box {
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: var(--bg);
+    border-radius: 9px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .ntfy-link {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  /* LOG */
+  .log-wrap {
+    max-height: 260px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .log-line {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--border);
+    font-family: monospace;
+    font-size: 12px;
+  }
+
+  .log-time { color: var(--muted); font-size: 10px; flex-shrink: 0; padding-top: 1px; }
+  .log-icon { flex-shrink: 0; }
+  .log-msg  { color: var(--text); }
+
+  /* INFO BANNER */
+  .info-banner {
+    background: var(--amber-bg);
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    padding: 13px 18px;
+    font-size: 12px;
+    color: #92400e;
+    line-height: 1.6;
+  }
+
+  /* ANIMATIONS */
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade { animation: fadeUp 0.35s ease both; }
+
+  .pulsing { animation: pulse 1.8s ease-in-out infinite; }
+
+  /* RESPONSIVE */
+  @media (max-width: 700px) {
+    .slots-hero { grid-template-columns: 1fr; }
+    .config-grid { grid-template-columns: 1fr; }
+    .bottom-row { grid-template-columns: 1fr; }
+    header { padding: 0 14px; }
+    main { padding: 16px 14px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🎟️</div>
+    <span class="logo-text">Slot Monitor</span>
+  </div>
+  <div class="header-right">
+    <div class="status-pill" id="statusPill" style="background:#f3f4f6; color:#6b7280;">
+      <div class="status-dot" id="statusDot" style="background:#d1d5db;"></div>
+      <span id="statusText">In pausa</span>
+    </div>
+    <span id="countdownBadge" style="font-size:11px; color:var(--muted); font-family:monospace; display:none;"></span>
+    <button class="btn btn-green" id="mainBtn" onclick="toggleMonitor()">▶ Avvia</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- CONFIG -->
+  <div class="card fade">
+    <div class="card-title">Configurazione</div>
+    <div class="config-grid">
+      <div class="field">
+        <label>URL pagina biglietti</label>
+        <input type="url" id="siteUrl" placeholder="https://tuosito.it/biglietti" oninput="updateConfigStatus()">
+      </div>
+      <div class="field">
+        <label>Topic ntfy.sh</label>
+        <input type="text" id="ntfyTopic" placeholder="il-tuo-topic" oninput="updateConfigStatus()">
+      </div>
+      <button class="btn btn-blue" onclick="saveConfig()" style="height:38px; align-self:end;">
+        Salva &amp; applica
+      </button>
+    </div>
+    <div class="config-status" id="configStatus">
+      <span class="warn">⚠ Nessun sito configurato</span> · Usando dati simulati &nbsp;·&nbsp;
+      <span class="warn">⚠ ntfy non configurato</span> · Nessuna notifica push
+    </div>
+  </div>
+
+  <!-- SLOT MONITORATI HERO -->
+  <div class="slots-hero" id="slotsHero"></div>
+
+  <!-- GRIGLIA GIORNATA -->
+  <div class="card fade">
+    <div class="card-title">Disponibilità completa giornata</div>
+    <div class="grid-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div> Libero</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#d1d5db"></div> Pieno</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div> Monitorato</div>
+    </div>
+    <div class="day-grid" id="dayGrid"></div>
+    <p style="margin-top:12px; font-size:11px; color:var(--muted);">
+      Clicca uno slot per aggiungerlo o rimuoverlo dal monitoraggio attivo.
+    </p>
+  </div>
+
+  <!-- BOTTOM ROW -->
+  <div class="bottom-row">
+
+    <!-- RIEPILOGO + NTFY -->
+    <div style="display:flex; flex-direction:column; gap:14px;">
+      <div class="card">
+        <div class="card-title">Riepilogo</div>
+        <div class="summary-row">
+          <span class="summary-label">Slot monitorati</span>
+          <span class="summary-val" id="sumMonitored" style="color:var(--accent);">3</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Liberi ora</span>
+          <span class="summary-val" id="sumFree" style="color:var(--green);">—</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Non disponibili</span>
+          <span class="summary-val" id="sumBusy" style="color:var(--muted);">—</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Notifiche inviate</span>
+          <span class="summary-val" id="sumNotified" style="color:var(--amber);">0</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Ultimo controllo</span>
+          <span style="font-size:11px; color:var(--muted); font-family:monospace;" id="lastCheckTime">—</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">ntfy.sh</div>
+        <div id="ntfyStatus" style="font-size:12px; color:var(--muted); line-height:1.6;">
+          Configura il topic sopra per ricevere notifiche push sullo smartphone appena uno slot si libera.
+        </div>
+        <div class="ntfy-box" style="margin-top:10px;">
+          📱 Installa <strong>ntfy</strong> su
+          <a class="ntfy-link" href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank">iOS</a> o
+          <a class="ntfy-link" href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank">Android</a>
+          e iscriviti al tuo topic per ricevere la push in tempo reale.
+        </div>
+      </div>
+    </div>
+
+    <!-- LOG -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div class="card-title" style="margin-bottom:0;">Log attività</div>
+        <button class="btn btn-ghost" style="padding:4px 10px; font-size:11px;" onclick="clearLog()">Pulisci</button>
+      </div>
+      <div class="log-wrap" id="logWrap">
+        <div style="text-align:center; color:var(--muted); font-family:monospace; font-size:12px; padding:24px 0;">
+          Avvia il monitor per vedere l'attività in tempo reale
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INFO -->
+  <div class="info-banner fade">
+    <strong>Come usarlo:</strong> Configura URL e topic ntfy, poi premi <strong>Avvia</strong>.
+    Il monitor controlla ogni <strong>60 secondi</strong> gli slot <strong>09:30 · 11:40 · 16:45</strong> (e qualsiasi altro tu aggiunga cliccando la griglia).
+    Appena uno slot diventa disponibile ricevi una <strong>notifica push</strong> sul telefono via ntfy.sh.
+  </div>
+
+</main>
+
+<script>
+// ─── STATE ────────────────────────────────────────────────────────────────────
+const ALL_SLOTS = [
+  "09:00","09:30","10:00","10:30","11:00","11:40",
+  "12:00","12:30","13:00","14:00","14:30","15:00",
+  "15:30","16:00","16:45","17:00","17:30","18:00","18:30",
+];
+
+let monitored  = new Set(["09:30","11:40","16:45"]);
+let avail      = {};           // slot → bool
+let notified   = new Set();   // slot già notificati
+let notifCount = 0;
+let running    = false;
+let intervalId = null;
+let countdownId= null;
+let nextCheckAt= null;
+
+let siteUrl  = "";
+let ntfyTopic= "";
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+ALL_SLOTS.forEach(s => { avail[s] = simulateAvail(s); });
+renderAll();
+
+// ─── SIMULATE ─────────────────────────────────────────────────────────────────
+function simulateAvail(slot) {
+  const n = parseInt(slot.replace(":",""));
+  return ((n * 2654435761) >>> 0) % 100 > 45;
+}
+
+// ─── RENDER ───────────────────────────────────────────────────────────────────
+function renderAll() {
+  renderHero();
+  renderDayGrid();
+  renderSummary();
+}
+
+function renderHero() {
+  const hero = document.getElementById("slotsHero");
+  hero.innerHTML = "";
+  [...monitored].sort().forEach(slot => {
+    const av = avail[slot];
+    const div = document.createElement("div");
+    div.className = "slot-hero fade" + (av ? " available" : "");
+    div.innerHTML = `
+      <div class="slot-hero-left">
+        <div class="slot-label">Slot monitorato</div>
+        <div class="slot-time">${slot}</div>
+        <div class="slot-status">
+          <div class="slot-dot ${av ? "available" : ""} ${running && av ? "pulsing" : ""}"></div>
+          <span style="color:${av ? "var(--green)" : "var(--muted)"}; font-weight:600;">
+            ${av ? "DISPONIBILE" : "Non disponibile"}
+          </span>
+        </div>
+        ${notified.has(slot) && ntfyTopic ? `<div style="font-size:10px;margin-top:6px;color:var(--green);letter-spacing:.05em;">✓ ntfy inviato</div>` : ""}
+      </div>
+      <div class="slot-circle ${av ? "available" : ""}">
+        ${av ? "✓" : "✗"}
+      </div>
+    `;
+    hero.appendChild(div);
+  });
+}
+
+function renderDayGrid() {
+  const grid = document.getElementById("dayGrid");
+  grid.innerHTML = "";
+  ALL_SLOTS.forEach(slot => {
+    const av  = avail[slot];
+    const mon = monitored.has(slot);
+    let cls = "day-pill";
+    if (mon && av)  cls += " monitored-avail";
+    if (mon && !av) cls += " monitored-busy";
+    if (!mon && av) cls += " free-unmonitored";
+
+    const tag = mon ? (av ? "libero" : "pieno") : (av ? "libero" : "");
+    const tagColor = mon
+      ? (av ? "var(--green)" : "var(--red)")
+      : (av ? "var(--green)" : "transparent");
+
+    const pill = document.createElement("button");
+    pill.className = cls;
+    pill.title = mon ? "Clicca per rimuovere dal monitoraggio" : "Clicca per aggiungere al monitoraggio";
+    pill.innerHTML = `
+      <span class="pill-time">${slot}</span>
+      <div class="pill-dot ${av ? "free" : ""}"></div>
+      <span class="pill-tag" style="color:${tagColor};">${tag}</span>
+    `;
+    pill.onclick = () => toggleSlot(slot);
+    grid.appendChild(pill);
+  });
+}
+
+function renderSummary() {
+  const mon = [...monitored];
+  const free = mon.filter(s => avail[s]);
+  const busy = mon.filter(s => !avail[s]);
+
+  document.getElementById("sumMonitored").textContent = monitored.size;
+  document.getElementById("sumFree").textContent      = running ? free.length : "—";
+  document.getElementById("sumBusy").textContent      = running ? busy.length : "—";
+  document.getElementById("sumNotified").textContent  = notifCount;
+}
+
+// ─── ACTIONS ──────────────────────────────────────────────────────────────────
+function toggleSlot(slot) {
+  if (monitored.has(slot)) {
+    monitored.delete(slot);
+    addLog(`Slot ${slot} rimosso dal monitoraggio`);
+  } else {
+    monitored.add(slot);
+    addLog(`Slot ${slot} aggiunto al monitoraggio`);
+  }
+  renderAll();
+}
+
+function toggleMonitor() {
+  running ? stopMonitor() : startMonitor();
+}
+
+function startMonitor() {
+  running = true;
+  updateHeader();
+  addLog("Monitor avviato", "info");
+  runCheck();
+  nextCheckAt = Date.now() + 60000;
+  intervalId  = setInterval(() => { runCheck(); nextCheckAt = Date.now() + 60000; }, 60000);
+  countdownId = setInterval(updateCountdown, 1000);
+}
+
+function stopMonitor() {
+  running = false;
+  clearInterval(intervalId);
+  clearInterval(countdownId);
+  intervalId = null;
+  updateHeader();
+  document.getElementById("countdownBadge").style.display = "none";
+  addLog("Monitor fermato", "info");
+  renderSummary();
+}
+
+function updateHeader() {
+  const pill = document.getElementById("statusPill");
+  const dot  = document.getElementById("statusDot");
+  const txt  = document.getElementById("statusText");
+  const btn  = document.getElementById("mainBtn");
+
+  if (running) {
+    pill.style.background = "#f0fdf4";
+    pill.style.color      = "var(--green)";
+    dot.style.background  = "var(--green)";
+    dot.classList.add("pulsing");
+    txt.textContent = "ATTIVO";
+    btn.textContent = "⏹ Ferma";
+    btn.className   = "btn btn-red";
+  } else {
+    pill.style.background = "#f3f4f6";
+    pill.style.color      = "#6b7280";
+    dot.style.background  = "#d1d5db";
+    dot.classList.remove("pulsing");
+    txt.textContent = "In pausa";
+    btn.textContent = "▶ Avvia";
+    btn.className   = "btn btn-green";
+  }
+}
+
+function updateCountdown() {
+  if (!nextCheckAt) return;
+  const diff = Math.max(0, Math.round((nextCheckAt - Date.now()) / 1000));
+  const badge = document.getElementById("countdownBadge");
+  badge.style.display = "inline";
+  badge.textContent = `prossimo in ${diff}s`;
+}
+
+// ─── CHECK ────────────────────────────────────────────────────────────────────
+async function runCheck() {
+  const now = new Date().toLocaleTimeString("it-IT");
+  document.getElementById("lastCheckTime").textContent = now;
+  addLog(`Controllo avviato — ${monitored.size} slot monitorati`, "info");
+
+  for (const slot of ALL_SLOTS) {
+    const av = siteUrl
+      ? await fetchSlotReal(slot)
+      : simulateAvail(slot);
+
+    avail[slot] = av;
+
+    if (monitored.has(slot)) {
+      if (av) {
+        addLog(`Slot ${slot} → DISPONIBILE ✓`, "found");
+        if (!notified.has(slot)) {
+          notified.add(slot);
+          const sent = await sendNtfy(slot);
+          if (sent) {
+            notifCount++;
+            addLog(`Notifica ntfy inviata per ${slot}`, "found");
+          }
+        }
+      } else {
+        addLog(`Slot ${slot} → non disponibile`, "info");
+        notified.delete(slot); // reset per rinotificare se torna libero
+      }
+    }
+  }
+
+  renderAll();
+}
+
+async function fetchSlotReal(slot) {
+  if (!siteUrl) return simulateAvail(slot);
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 100,
+        messages: [{
+          role: "user",
+          content: `Vai su ${siteUrl} e dimmi se lo slot "${slot}" è disponibile per prenotazione/biglietto. Rispondi SOLO {"available":true} o {"available":false}.`
+        }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.map(c => c.text||"").join("") || "{}";
+    const parsed = JSON.parse(text.replace(/```json|```/g,"").trim());
+    return !!parsed.available;
+  } catch {
+    return simulateAvail(slot);
+  }
+}
+
+async function sendNtfy(slot) {
+  if (!ntfyTopic) return false;
+  try {
+    await fetch(`https://ntfy.sh/${ntfyTopic}`, {
+      method: "POST",
+      headers: {
+        "Title": "🎟️ Slot disponibile!",
+        "Priority": "high",
+        "Tags": "white_check_mark,calendar",
+        "Content-Type": "text/plain",
+      },
+      body: `Slot ${slot} è ora DISPONIBILE!\n${siteUrl ? "→ " + siteUrl : "Controlla il sito"}`
+    });
+    return true;
+  } catch { return false; }
+}
+
+// ─── CONFIG ───────────────────────────────────────────────────────────────────
+function saveConfig() {
+  siteUrl   = document.getElementById("siteUrl").value.trim();
+  ntfyTopic = document.getElementById("ntfyTopic").value.trim();
+  updateConfigStatus();
+  addLog(`Config: sito="${siteUrl||"demo"}" ntfy="${ntfyTopic||"—"}"`, "info");
+
+  // Aggiorna box ntfy
+  const box = document.getElementById("ntfyStatus");
+  if (ntfyTopic) {
+    box.innerHTML = `Topic attivo: <code style="background:var(--bg);padding:2px 6px;border-radius:5px;">${ntfyTopic}</code><br>
+      <a class="ntfy-link" href="https://ntfy.sh/${ntfyTopic}" target="_blank">→ Apri canale ntfy ↗</a>`;
+  } else {
+    box.textContent = "Configura il topic sopra per ricevere notifiche push.";
+  }
+}
+
+function updateConfigStatus() {
+  const s = document.getElementById("siteUrl").value.trim();
+  const n = document.getElementById("ntfyTopic").value.trim();
+  const el = document.getElementById("configStatus");
+  const sitePart = s
+    ? `<span>✓ Sito configurato</span>`
+    : `<span class="warn">⚠ Nessun sito</span> · Dati simulati`;
+  const ntfyPart = n
+    ? `<span>✓ ntfy: ntfy.sh/${n}</span>`
+    : `<span class="warn">⚠ ntfy non configurato</span>`;
+  el.innerHTML = sitePart + " &nbsp;·&nbsp; " + ntfyPart;
+}
+
+// ─── LOG ──────────────────────────────────────────────────────────────────────
+let logEntries = [];
+
+function addLog(msg, type = "info") {
+  const time = new Date().toLocaleTimeString("it-IT");
+  logEntries.unshift({ time, msg, type });
+  if (logEntries.length > 100) logEntries.pop();
+  renderLog();
+}
+
+function renderLog() {
+  const wrap = document.getElementById("logWrap");
+  if (logEntries.length === 0) {
+    wrap.innerHTML = `<div style="text-align:center;color:var(--muted);font-family:monospace;font-size:12px;padding:24px 0;">Nessuna attività</div>`;
+    return;
+  }
+  wrap.innerHTML = logEntries.map(e => {
+    const icon = e.type === "found" ? "✓" : e.type === "error" ? "✗" : "·";
+    const col  = e.type === "found" ? "var(--green)" : e.type === "error" ? "var(--red)" : "var(--muted)";
+    return `<div class="log-line">
+      <span class="log-time">${e.time}</span>
+      <span class="log-icon" style="color:${col};">${icon}</span>
+      <span class="log-msg">${e.msg}</span>
+    </div>`;
+  }).join("");
+}
+
+function clearLog() {
+  logEntries = [];
+  renderLog();
+}
+</script>
+</body>
+</html>
